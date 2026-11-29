@@ -2,8 +2,12 @@
 
 ## Generator
 `apps/admin-web/features/batches/label-pdf.ts` → `generateLabelPdf(batch: BatchDetail, media: "taffeta" | "sticker" = "taffeta")`.
-jsPDF + `qrcode`. A4, `cols × rows` per media (both 3×8 today — **sticker dims change once the printer/roll is known**).
-Each label: QR (payload = bare `unit_code`, e.g. `B-2026-005-003`), unit code (mono bold), brand + model, "RIDDHI Car Floor Laminates".
+jsPDF + `qrcode` + `jsbarcode`. **One label per page, 100 mm wide × 50 mm tall** — the TSC TE244 roll (203 dpi).
+Layout (copied from the owner's existing product tags): left = unit QR (34 mm, payload = bare `unit_code`, e.g.
+`B-2026-005-003`) with the unit code under it; right = "RIDDHI Car Floor Laminates" (bold, underlined), product line
+(`line_name`), the item's Code128 `barcode` with its digits (**stickers only**), then brand + model in the largest bold
+size that fits (≤ 2 lines). QR and bars are drawn as pure-black vector shapes (no grey, no cut guide); bar width is a
+whole number of printer dots so every bar prints evenly.
 Saves `<batch_code>-labels.pdf` / `<batch_code>-stickers.pdf`.
 
 The QR payload is the bare unit code; the mobile scanner validates `^B-\d{4}-\d{3}-\d{3}$`. Change one → change the other.
@@ -24,7 +28,7 @@ packing table** — a station artifact, not a mat artifact. A reworked mat leave
 and passes, the packer peels it. Fallbacks: per-unit **reprint** (with Slice B); a kiosk print station (PC + Chrome
 `--kiosk-printing` + a Packing Station page auto-printing per pack event) if a printer is ever placed *at* packing.
 
-## Hardware notes (not purchased)
-- Taffeta and paper stickers are different media; one thermal-transfer printer may do both by swapping rolls — confirm with vendor.
-- Get roll dimensions (mm) before buying stock; QR ≥ 20 mm scans reliably from phones.
-- Until then PDFs are scanned off a laptop/phone screen — the test method since Week 6.
+## Printer: TSC TE244, 100 × 50 mm labels
+- Driver: stock size 100 × 50 mm, media "labels with gaps"; run the printer's calibration once after loading a roll.
+- Print the PDF at **Actual size / 100 %**, never "Fit to page".
+- Taffeta and paper stickers are different media; the TE244 is thermal transfer, so taffeta needs a resin ribbon — confirm with vendor.
