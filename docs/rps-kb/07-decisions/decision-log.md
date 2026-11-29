@@ -359,3 +359,13 @@ phone and can start it. Supersedes the cutting part of D31.
 **Why**: Owner after the demo (Nov 2026): cutter assignment like stitchers — cutters should not pick batches themselves.
 Answers: one cutter per batch; given back / re-cut goes back to the admin.
 **Status**: Built (`agent/cutter-assignment`). Go tests, Postman 346 requests / 571 assertions.
+
+### D49 — Salaries paid: the worker app hides settled months (Nov 2026)
+**Decision**: The owner marks a month's salaries paid with one button on the Workers page ("Mark November salaries
+paid", always the last month that has ended). From then on every worker's app shows nothing from that month or earlier:
+the month list starts after it, and a week that began in it keeps only the days after it. One mark for all workers
+(`app_settings.workers_paid_through`), owner only, audited; "Undo" moves it back one month. Admin screens and reports
+keep the full history.
+**Why**: Owner (29 Nov 2026): once salaries are given, the counts for that month are settled and workers shouldn't keep
+seeing (and arguing over) them. Salaries go out together, so one mark for everyone.
+**Status**: Built. Go test `TestPaidThrough`.

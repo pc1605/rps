@@ -23,6 +23,10 @@ func RegisterRoutes(api fiber.Router, svc *Service, authSvc *auth.Service) {
 	api.Post("/workers", authSvc.RequireRole("owner", "supervisor"), h.Create)
 	api.Get("/workers", authSvc.RequireRole("owner", "supervisor"), h.List)
 
+	// Salaries paid (owner only): the worker app hides that month and earlier. Before /workers/:id.
+	api.Get("/workers/paid-through", authSvc.RequireRole("owner"), h.PaidThrough)
+	api.Put("/workers/paid-through", authSvc.RequireRole("owner"), h.SetPaidThrough)
+
 	// Worker page (U1) — admin only
 	admin := authSvc.RequireRole("owner", "supervisor")
 	api.Get("/workers/:id", admin, h.Detail)

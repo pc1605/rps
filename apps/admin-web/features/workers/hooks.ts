@@ -14,6 +14,19 @@ export function useWorkers() {
   return useQuery({ queryKey: ["workers"], queryFn: workerApi.list, ...live() });
 }
 
+/** Salaries paid through (owner only — `enabled` keeps supervisors from asking and getting 403). */
+export function usePaidThrough(enabled: boolean) {
+  return useQuery({ queryKey: ["paid-through"], queryFn: workerApi.paidThrough, enabled });
+}
+
+export function useSetPaidThrough() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (month: string | null) => workerApi.setPaidThrough(month),
+    onSuccess: (data) => qc.setQueryData(["paid-through"], data),
+  });
+}
+
 export function useCreateWorker() {
   const qc = useQueryClient();
   return useMutation({

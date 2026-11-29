@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -238,6 +239,34 @@ func (h *Handler) ResetPIN(c *fiber.Ctx) error {
 		return workerErr(c, err, "reset pin")
 	}
 	return httpx.OK(c, fiber.Map{"pin": pin})
+}
+
+// PaidThrough — GET /workers/paid-through (owner): the last month whose salaries are paid, or null.
+func (h *Handler) PaidThrough(c *fiber.Ctx) error {
+	out, err := h.svc.PaidThrough(c.Context())
+	if err != nil {
+		return workerErr(c, err, "load paid-through month")
+	}
+	return httpx.OK(c, out)
+}
+
+// SetPaidThrough — PUT /workers/paid-through {month: "YYYY-MM" | null} (owner).
+func (h *Handler) SetPaidThrough(c *fiber.Ctx) error {
+	// "month" must be there: a month, or null to clear — an empty body must not clear the mark by accident.
+	var body map[string]*string
+	if err := json.Unmarshal(c.Body(), &body); err != nil {
+		return httpx.BadRequest(c, "invalid request body")
+	}
+	month, ok := body["month"]
+	if !ok {
+		return httpx.BadRequest(c, `"month" is required (YYYY-MM, or null to clear)`)
+	}
+	actorID, _ := auth.UserID(c)
+	out, err := h.svc.SetPaidThrough(c.Context(), month, time.Now(), actorID, auth.RoleFromCtx(c), c.IP())
+	if err != nil {
+		return workerErr(c, err, "set paid-through month")
+	}
+	return httpx.OK(c, out)
 }
 
 // MySummary — GET /worker/me/summary: the calling worker's own output (phone "My work" card).
