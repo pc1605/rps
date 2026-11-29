@@ -139,12 +139,13 @@ Tabs are routes: **Stock** `/materials` · **Ledger** `/materials/ledger` · **T
 - **Types:** card per material (unit, stock, low level, active) + edit dialog (Delete only when unused — else it says
   why and points to Active; turning Active off warns about recipe lines / overrides that will be skipped); variants as chips with add/edit (name +
   width in inches → `specs.width_in`, other spec keys kept).
-- **Recipes:** owner only — supervisors don't see the tab or the car page's "Recipe" link, and the page shows
+- **Recipes:** owner only — supervisors don't see the tab or the car page's Materials section, and the page shows
   "Only the owner can see recipes" (28 Nov 2026). Product line select (`?line=`), grid material(+width) × consumption group, per-group edit dialog
   (`LinesEditor`: material, any width / specific width, qty > 0) → full replace; PLACEHOLDER warning; consumption groups
   table + new/edit dialog (Delete only with no cars, recipe lines or size default).
 - **Car:** item dialog has the consumption group; the car page has **Materials** (engine dry run for N mats: source,
-  width, qty/mat, lots it would draw, available, shortfall) + **Edit overrides** (qty ≥ 0, 0 = not used) + Edit.
+  width, qty/mat, lots it would draw, available, shortfall) + **Edit overrides** (qty ≥ 0, 0 = not used) + Edit. Materials is **owner only** and confidential: supervisors don't see
+  the section; for the owner it starts closed on every visit (heading + **Show**) and loads nothing until opened (29 Nov 2026).
 - **Batch:** no materials section (removed at the owner's request, 28 Nov 2026; consumption is still recorded and
   shows on the lot pages and dashboard). **New batch:** the
   roll picker lists active lots of the car's sheet material (type code = product line code); no materials preview

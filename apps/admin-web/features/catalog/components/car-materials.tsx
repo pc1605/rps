@@ -1,7 +1,7 @@
 "use client";
 
 import { MATERIAL_UNIT_LABEL, PLAN_SOURCE_LABEL, type PlanSource } from "@rps/shared";
-import { Layers, SlidersHorizontal } from "lucide-react";
+import { Eye, EyeOff, Layers, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -23,7 +23,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth } from "@/features/auth/store";
 import { type Draft, fromDrafts, LinesEditor, toDrafts } from "@/features/materials/components/lines-editor";
 import { useOverrides, usePutOverrides, useResolve } from "@/features/materials/hooks";
 import { cn } from "@/lib/utils";
@@ -94,37 +93,58 @@ function OverridesDialog({ carId, carName }: { carId: number; carName: string })
   );
 }
 
-/** What cutting N mats of this car would draw right now (the engine's own planner, read-only). */
-export function CarMaterials({
-  carId,
-  carName,
-  lineId,
-}: {
-  carId: number;
-  carName: string;
-  lineId?: number;
-}) {
-  const [qty, setQty] = useState("1");
-  const n = Math.max(1, Math.min(999, Number(qty) || 1));
-  const { data, isPending, isError } = useResolve(carId, n);
-  const isOwner = useAuth((s) => s.user?.role === "owner");
+type CarMaterialsProps = { carId: number; carName: string; lineId?: number };
 
+/** Owner only. Recipe quantities are confidential: the section starts closed on every visit and fetches nothing
+ * until the owner clicks Show. */
+export function CarMaterials(props: CarMaterialsProps) {
+  const [open, setOpen] = useState(false);
   return (
     <section className="space-y-3">
       <SectionTitle
         aside={
           <span className="flex items-center gap-2">
-            {lineId && isOwner && (
-              <Link href={`/materials/recipes?line=${lineId}`} className="text-small hover:text-foreground">
+            {open && props.lineId && (
+              <Link
+                href={`/materials/recipes?line=${props.lineId}`}
+                className="text-small hover:text-foreground"
+              >
                 Recipe
               </Link>
             )}
-            <OverridesDialog carId={carId} carName={carName} />
+            {open && <OverridesDialog carId={props.carId} carName={props.carName} />}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+            >
+              {open ? (
+                <EyeOff className="h-3.5 w-3.5" aria-hidden />
+              ) : (
+                <Eye className="h-3.5 w-3.5" aria-hidden />
+              )}
+              {open ? "Hide" : "Show"}
+            </Button>
           </span>
         }
       >
         Materials
       </SectionTitle>
+      {open && <MaterialsPlan carId={props.carId} />}
+    </section>
+  );
+}
+
+/** What cutting N mats of this car would draw right now (the engine's own planner, read-only). */
+function MaterialsPlan({ carId }: { carId: number }) {
+  const [qty, setQty] = useState("1");
+  const n = Math.max(1, Math.min(999, Number(qty) || 1));
+  const { data, isPending, isError } = useResolve(carId, n);
+
+  return (
+    <div className="space-y-3">
       <div className="flex items-center gap-2 text-small text-muted-foreground">
         <Label htmlFor="car-mats">If cut now:</Label>
         <Input
@@ -203,6 +223,6 @@ export function CarMaterials({
           ))}
         </ul>
       )}
-    </section>
+    </div>
   );
 }

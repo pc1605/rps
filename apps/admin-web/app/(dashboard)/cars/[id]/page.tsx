@@ -13,6 +13,7 @@ import { Stat } from "@/components/rps/stat";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/features/auth/store";
 import { CarMaterials } from "@/features/catalog/components/car-materials";
 import { ItemDialog } from "@/features/catalog/components/item-dialog";
 import { useCarOverview } from "@/features/catalog/hooks";
@@ -85,6 +86,8 @@ export default function CarPage({ params }: { params: Promise<{ id: string }> })
   const id = Number(raw);
   const [range, setRange] = useState<DateRange>(last30);
   const { data, isPending, isError } = useCarOverview(id, range.from, range.to);
+  // Materials per mat reveal the recipe, which only the owner sees (supervisors get 403 on it).
+  const isOwner = useAuth((s) => s.user?.role === "owner");
 
   if (isPending)
     return (
@@ -165,7 +168,9 @@ export default function CarPage({ params }: { params: Promise<{ id: string }> })
         </Card>
       </section>
 
-      <CarMaterials carId={car.id} carName={`${car.brand_name} ${car.name}`} lineId={car.product_line_id} />
+      {isOwner && (
+        <CarMaterials carId={car.id} carName={`${car.brand_name} ${car.name}`} lineId={car.product_line_id} />
+      )}
 
       <section className="space-y-3">
         <SectionTitle aside={`${data.active_batches.length}`}>Active batches</SectionTitle>

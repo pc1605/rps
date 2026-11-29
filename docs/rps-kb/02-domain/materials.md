@@ -96,7 +96,7 @@ As built (C1b, `internal/batch/consume.go`):
 - The planner `materials.BuildPlan` is shared: the engine calls it with `ForUpdate` inside the cutting tx; the dry run
   `GET /recipes/resolve` and the cutter's `GET /worker/batches/:id/materials-needed` call it read-only — so the
   preview equals what a cut would draw (test `TestDryRunMatchesEngine`).
-- `GET /batches/:id/materials`: plan + movements per cutting completion.
+- `GET /batches/:id/materials`: plan + movements per cutting completion (owner only).
 
 ## Invariants (enforced or checked)
 
