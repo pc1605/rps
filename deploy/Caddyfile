@@ -15,6 +15,11 @@
 		-Server
 	}
 
+	# The admin web never uses Next's image optimizer; refuse it outright (its advisories, 29 Nov 2026).
+	handle /_next/image* {
+		respond 404
+	}
+
 	@backend path /api/* /healthz
 	handle @backend {
 		reverse_proxy backend:8080 {

@@ -83,10 +83,17 @@ func (s *Service) UploadDir() string {
 	return s.uploadDir
 }
 
+// MaxQuantity is the most mats one batch can hold: mat codes end in a 3-digit number (B-2026-012-999), and the
+// phone's scanner reads exactly that. Same as MAX_BATCH_QTY in @rps/shared.
+const MaxQuantity = 999
+
 // Create makes a batch + all its unit rows + an audit entry, atomically.
 func (s *Service) Create(ctx context.Context, in CreateInput, actorID uuid.UUID, actorRole, ip string) (*Batch, error) {
 	if in.CarModelID <= 0 || in.Quantity <= 0 {
 		return nil, ErrInvalidInput
+	}
+	if in.Quantity > MaxQuantity {
+		return nil, fmt.Errorf("%w: a batch can have at most %d mats — split the order into more batches", ErrInvalidInput, MaxQuantity)
 	}
 	if in.SparesStitched < 0 || in.SparesUnstitched < 0 {
 		return nil, fmt.Errorf("%w: spare counts can't be negative", ErrInvalidInput)

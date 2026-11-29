@@ -13,8 +13,11 @@ import type {
   Station,
 } from "./domain";
 
-/** Unit QR payload, e.g. B-2026-005-003. Labels, scanner and backend must agree. */
-export const UNIT_CODE_RE = /^B-\d{4}-\d{3}-\d{3}$/;
+/** Unit QR payload, e.g. B-2026-005-003. Labels, scanner and backend must agree. The batch number has at least 3
+ * digits and grows past 999 (B-2026-1000-001); the mat number is always 3 (a batch holds at most MAX_BATCH_QTY). */
+export const UNIT_CODE_RE = /^B-\d{4}-\d{3,}-\d{3}$/;
+/** Most mats in one batch — mat codes end in 3 digits. Backend: batch.MaxQuantity. */
+export const MAX_BATCH_QTY = 999;
 /** Batch code prefix of a unit code: "B-2026-005-003" → "B-2026-005". */
 export const batchCodeOf = (unitCode: string) => unitCode.split("-").slice(0, 3).join("-");
 

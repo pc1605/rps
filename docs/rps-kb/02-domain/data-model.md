@@ -26,7 +26,7 @@ Postgres cannot drop an enum value; `ALTER TYPE … ADD VALUE IF NOT EXISTS` mus
 ### 002 — reference + batches + units
 - `car_brands(id serial, name)`; `car_models(id serial, brand_id, name, size_class small|medium|large, pieces_per_set, piece_groups jsonb)` — `piece_groups` obsolete (whole-mat stitching), safe to drop later.
 - `raw_materials(id uuid, roll_code unique, color, total_meters, remaining_meters, is_active, …)` — **renamed `material_lots` in 015**; rolls only; Slice C generalizes to `materials`.
-- `batch_code_counters(year int PK, last_number int)` + `next_batch_code()` → `B-YYYY-NNN`.
+- `batch_code_counters(year int PK, last_number int)` + `next_batch_code()` → `B-YYYY-NNN` (at least 3 digits, grows past 999 — migration 023; before it, LPAD cut batch 1000 to `100`).
 - `batches(id uuid, batch_code unique, car_model_id, roll_id nullable, quantity, current_phase batch_phase default 'cutting', status batch_status default 'pending', notes, rework_count int, created_by → users, version int, created_at, updated_at, stickers_printed_at timestamptz [006])`.
 - `batch_units(id uuid, batch_id, unit_code unique 'B-YYYY-NNN-NNN', unit_number, status default 'pending', packed_by → workers, packed_at, created_at, stitched_by → workers [005], stitched_at [005])`. **Inserted at batch creation** (Hard Rule 18) via `generate_series`.
 
@@ -154,6 +154,10 @@ getting notifications) and when Firebase reports the token dead.
   - Round 1 routing: stitching fault/stain/other → original stitcher (`bu.stitched_by`); cutting fault / material defect → admin.
   - Round 2+ routing: always escalates to admin.
   - Admin `recut` decision writes off the defective unit and spawns a new 1-mat batch.
+
+## Report indexes (024)
+`idx_rework_logs_unit(unit_id)` ("never reworked" per packed mat — without it the 1-year overview took 2 s on a
+3-year load test), `idx_units_packed_at` / `idx_units_stitched_at` (partial, date ranges). After: 0.29 s / year, 16 ms / month.
 
 ## Reset (dev)
 ```bash

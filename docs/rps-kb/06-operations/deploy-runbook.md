@@ -7,7 +7,7 @@ Files: `deploy/` in the repo. On the server everything lives in `/srv/rps`.
 | On the server | What it is |
 |---|---|
 | `/srv/rps/.env` | secrets, made on the server by `server-setup.sh` — never copy it off, never commit it |
-| `/srv/rps/compose.yml`, `Caddyfile` | the four services, sent by `ship.sh` on every update |
+| `/srv/rps/compose.yml`, `Caddyfile` | the four services, sent by `ship.sh` on every update (a changed Caddyfile restarts Caddy; `.caddyfile-applied` = the copy it runs) |
 | `/srv/rps/uploads/` | rework photos (owned by uid 10001, the backend's user) |
 | `/srv/rps/backups/` | the last 14 database copies |
 | `/var/log/rps-backup.log` | what the nightly backup did |

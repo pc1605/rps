@@ -10,7 +10,9 @@ size that fits (≤ 2 lines). QR and bars are drawn as pure-black vector shapes 
 whole number of printer dots so every bar prints evenly.
 Saves `<batch_code>-labels.pdf` / `<batch_code>-stickers.pdf`.
 
-The QR payload is the bare unit code; the mobile scanner validates `^B-\d{4}-\d{3}-\d{3}$`. Change one → change the other.
+The QR payload is the bare unit code; the mobile scanner validates `UNIT_CODE_RE` = `^B-\d{4}-\d{3,}-\d{3}$`. Change one → change the
+other. Batch numbers grow past 999 (`B-2026-1000`, migration 023); a batch holds at most 999 mats (`MAX_BATCH_QTY`), so the
+mat number is always 3 digits.
 
 ## When things print
 | Label | Trigger | UI |
