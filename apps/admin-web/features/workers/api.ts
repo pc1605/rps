@@ -1,5 +1,6 @@
 import type {
   EnrollmentCode,
+  PaidThrough,
   EnrollmentStatus,
   WorkerDetail,
   WorkerHistoryPage,
@@ -26,6 +27,10 @@ export const workerApi = {
     d(await http.post(`/workers/${id}/reset-pin`, pin ? { pin } : {})),
   /** Makes a fresh one-time code for setting up the worker's phone; any earlier code stops working. */
   enrollment: async (id: string): Promise<EnrollmentCode> => d(await http.post(`/workers/${id}/enrollment`)),
+  /** Salaries paid through a month (owner): the worker app hides that month and earlier. */
+  paidThrough: async (): Promise<PaidThrough> => d(await http.get("/workers/paid-through")),
+  setPaidThrough: async (month: string | null): Promise<PaidThrough> =>
+    d(await http.put("/workers/paid-through", { month })),
   /** Whether the worker's code still works — the dialog compares it with the code it shows. */
   enrollmentStatus: async (id: string): Promise<EnrollmentStatus> =>
     d(await http.get(`/workers/${id}/enrollment`)),

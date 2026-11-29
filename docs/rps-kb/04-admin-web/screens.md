@@ -73,6 +73,8 @@ The block reads `GET /workers/:id/enrollment` (live note + every 5 s while waiti
 replaces the QR with what became of it: **signed in** (used up — a signed-out phone needs a new code), **blocked** (5
 wrong PINs), **replaced** (a newer code from another screen) or **expired**; while waiting it shows wrong PINs left.
 Code requests run one at a time, so the code shown is always the one the server holds.
+**Salaries paid (owner only, D49)** in the header: "Mark <last ended month> salaries paid" → confirm → every worker's app
+stops showing that month and earlier; "Paid through November 2026 · Undo" (one month back). Admin screens keep everything.
 
 ## Stock — `/stock`
 Finished goods (packed mats by item), with a pointer to Materials. The old Raw-material/Rolls tab was removed in C2.

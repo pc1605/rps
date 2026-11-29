@@ -44,8 +44,9 @@ numbers the admin sees for that worker and those days (D42); counts only, never 
 - **States**: skeleton while loading; "No work recorded this month"; error → red banner with Retry; offline → the
   yellow offline banner and whatever is cached.
 - `GET /worker/me/history?month=`. TanStack key `["my-history", month]` (`"current"` for the current month, which the
-  server picks): the current month re-reads live (RT1; once a minute as a fallback) and on pull-to-refresh; a past month is fetched once and
-  kept for the session (it only changes on an admin undo — pull to refresh gets that).
+  server picks): the current month re-reads live (RT1; once a minute as a fallback) and on pull-to-refresh; a past month is fetched again when
+  opened after a minute (D49: once the owner marks its salaries paid the server sends it empty, and `first_month` moves
+  past it, so the previous arrow stops there).
 
 ## Stitcher
 Home shows **only batches assigned to me** (server filters). Card: `📌 Your share: 3 / 8 · with Surya, Mahesh` (or

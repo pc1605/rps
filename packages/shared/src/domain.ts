@@ -867,6 +867,12 @@ export interface WorkerHistoryPage {
   next_cursor?: string;
 }
 
+/** GET/PUT /workers/paid-through (owner): the last month whose salaries are paid ("2026-11"), or null. The worker
+ * app shows nothing from that month or earlier; admin screens keep everything. PUT {month: null} clears. */
+export interface PaidThrough {
+  month: string | null;
+}
+
 /** PATCH /workers/:id — station change / deactivation → 409 worker_busy while the worker has open work. */
 export interface WorkerUpdateInput {
   name?: string;

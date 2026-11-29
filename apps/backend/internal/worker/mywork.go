@@ -41,7 +41,15 @@ func (s *Service) MySummary(ctx context.Context, id uuid.UUID, now time.Time) (*
 	_, unit := outputSQL(w.Station)
 	from := weekStart(now)
 	today := factorytime.StartOfDay(now)
-	out := &MySummary{Station: w.Station, Unit: unit, WeekOf: from.Format("2006-01-02")}
+	// A week that starts in a paid month shows only the days after it (salaries paid — see paid.go).
+	visible, err := s.visibleFrom(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if visible.After(from) {
+		from = visible
+	}
+	out := &MySummary{Station: w.Station, Unit: unit, WeekOf: weekStart(now).Format("2006-01-02")}
 	if out.Days, err = s.days(ctx, id, w.Station, from, today.AddDate(0, 0, 1)); err != nil {
 		return nil, err
 	}
@@ -132,9 +140,16 @@ func (s *Service) MyHistory(ctx context.Context, id uuid.UUID, month string, now
 		return nil, err
 	}
 	_, unit := outputSQL(w.Station)
-	days, err := s.days(ctx, id, w.Station, from, to)
+	// Months whose salaries are paid show nothing, and the month list starts after them (paid.go).
+	visible, err := s.visibleFrom(ctx)
 	if err != nil {
 		return nil, err
+	}
+	var days []DayOutput
+	if !from.Before(visible) {
+		if days, err = s.days(ctx, id, w.Station, from, to); err != nil {
+			return nil, err
+		}
 	}
 	out := &MyHistory{Station: w.Station, Unit: unit, Month: from.Format(monthLayout),
 		DaysWorked: len(days), Days: make([]HistoryDay, len(days)), FirstMonth: thisMonth.Format(monthLayout)}
@@ -148,6 +163,9 @@ func (s *Service) MyHistory(ctx context.Context, id uuid.UUID, month string, now
 	}
 	if first != nil && first.Before(thisMonth) {
 		out.FirstMonth = first.In(factorytime.Location()).Format(monthLayout)
+	}
+	if v := visible.Format(monthLayout); !visible.IsZero() && v > out.FirstMonth && v <= thisMonth.Format(monthLayout) {
+		out.FirstMonth = v
 	}
 	return out, nil
 }
