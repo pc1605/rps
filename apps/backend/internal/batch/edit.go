@@ -80,6 +80,9 @@ func (s *Service) Edit(ctx context.Context, batchID uuid.UUID, in EditInput, act
 		if *in.Quantity <= 0 {
 			return fmt.Errorf("%w: quantity must be at least 1", ErrInvalidInput)
 		}
+		if *in.Quantity > MaxQuantity {
+			return fmt.Errorf("%w: a batch can have at most %d mats — split the order into more batches", ErrInvalidInput, MaxQuantity)
+		}
 		if *in.Quantity <= cutQty {
 			return fmt.Errorf("%w: %d mats are already cut — quantity must be more than that", ErrInvalidInput, cutQty)
 		}

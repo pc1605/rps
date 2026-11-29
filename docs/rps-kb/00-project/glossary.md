@@ -2,7 +2,7 @@
 
 | Term | Meaning |
 |---|---|
-| **Batch** | A production order: one car model × quantity. Code `B-YYYY-NNN` (per-year counter). |
+| **Batch** | A production order: one car model × quantity. Code `B-YYYY-NNN` (per-year counter; 1000+ → `B-YYYY-1000`). At most 999 mats. |
 | **Unit** | One physical mat. Code `B-YYYY-NNN-NNN`. Created with the batch (Hard Rule 18). |
 | **Phase** | Where the batch is: `cutting → stitching → packing → completed`. Column `batches.current_phase` (enum `batch_phase`). |
 | **Status** | State within the phase: `pending`, `in_progress`, `awaiting_assignment`, `completed`, `cancelled` (enum `batch_status`). |

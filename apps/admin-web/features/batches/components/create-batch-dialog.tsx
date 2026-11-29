@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_BATCH_QTY } from "@rps/shared";
 import { Layers, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -37,11 +38,11 @@ export function CreateBatchDialog() {
   const { data: spareRows } = useSpares(carModelId || undefined, !!carModelId);
   const spare = spareRows?.[0];
   const spareTotal = spare ? spare.stitched + spare.unstitched : 0;
-  const qtyOk = Number.isInteger(qty) && qty >= 1;
+  const qtyOk = Number.isInteger(qty) && qty >= 1 && qty <= MAX_BATCH_QTY;
   const useSt = useSpare && spare && qtyOk ? Math.min(spare.stitched, qty) : 0;
   const useUn = useSpare && spare && qtyOk ? Math.min(spare.unstitched, qty - useSt) : 0;
   const toCut = qtyOk ? qty - useSt - useUn : 0;
-  const canSubmit = !!carModelId && Number.isInteger(qty) && qty >= 1 && !createBatch.isPending;
+  const canSubmit = !!carModelId && qtyOk && !createBatch.isPending;
 
   const reset = () => {
     setCarModelId("");
@@ -115,11 +116,17 @@ export function CreateBatchDialog() {
                 type="number"
                 inputMode="numeric"
                 min={1}
+                max={MAX_BATCH_QTY}
                 step={1}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 placeholder="10"
               />
+              {qty > MAX_BATCH_QTY && (
+                <p className="text-caption text-danger">
+                  At most {MAX_BATCH_QTY} mats in one batch — split the order into more batches.
+                </p>
+              )}
             </div>
 
             {spare && spareTotal > 0 && (

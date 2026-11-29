@@ -1,6 +1,6 @@
 "use client";
 
-import type { BatchEditInput } from "@rps/shared";
+import { type BatchEditInput, MAX_BATCH_QTY } from "@rps/shared";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -46,7 +46,7 @@ export function EditBatchDialog({ batch }: { batch: BatchDetail }) {
   // Mats already cut (re-cut after a short cut, or reused spares) fix the car and the minimum quantity.
   const carLocked = batch.cut_qty > 0;
   const qty = Number(quantity);
-  const qtyOk = Number.isInteger(qty) && qty >= 1 && qty > batch.cut_qty;
+  const qtyOk = Number.isInteger(qty) && qty >= 1 && qty > batch.cut_qty && qty <= MAX_BATCH_QTY;
   const canSubmit = !!carModelId && qtyOk && !edit.isPending;
 
   const submit = async (e: React.FormEvent) => {
@@ -109,10 +109,14 @@ export function EditBatchDialog({ batch }: { batch: BatchDetail }) {
                 type="number"
                 inputMode="numeric"
                 min={batch.cut_qty + 1}
+                max={MAX_BATCH_QTY}
                 step={1}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
               />
+              {qty > MAX_BATCH_QTY && (
+                <p className="text-caption text-danger">At most {MAX_BATCH_QTY} mats in one batch.</p>
+              )}
               {carLocked && (
                 <p className="text-caption text-muted-foreground">More than {batch.cut_qty} (already cut).</p>
               )}
