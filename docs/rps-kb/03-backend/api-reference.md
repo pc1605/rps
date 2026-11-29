@@ -90,9 +90,9 @@ Quantities are JSON numbers with ≤ 3 decimals (money ≤ 2), parsed exactly (n
 | PATCH | `/consumption-groups/:id` | same fields (`default_for_size: null` clears). Can't deactivate while cars use it (409 `group_in_use`) or while it's a size default (409 `group_is_default`) |
 | GET | `/recipes?product_line_id` | grid: every group with its recipe lines for the line. **Owner only** (supervisor → 403, owner, 28 Nov 2026) |
 | PUT | `/recipes/:product_line_id/:group_id/lines` | body = array `[{material_type_id, variant_id?, qty_per_mat > 0}]`, full replace; creates the recipe row. **Owner only** |
-| GET/PUT | `/car-models/:id/material-overrides` | body = array, `qty_per_mat ≥ 0` (0 = doesn't use it), full replace |
-| GET | `/recipes/resolve?car_model_id&quantity&lot_id?` | **dry run** of the engine (same planner): per type `source, variant, qty_per_mat, need, available, shortfall, draws[]`; no writes |
-| GET | `/batches/:id/materials` | plan rows + consume/shortfall movements grouped by cutting completion |
+| GET/PUT | `/car-models/:id/material-overrides` | body = array, `qty_per_mat ≥ 0` (0 = doesn't use it), full replace. **Owner only** (29 Nov 2026) |
+| GET | `/recipes/resolve?car_model_id&quantity&lot_id?` | **dry run** of the engine (same planner): per type `source, variant, qty_per_mat, need, available, shortfall, draws[]`; no writes. **Owner only** (it shows the recipe quantities; 29 Nov 2026) |
+| GET | `/batches/:id/materials` | plan rows + consume/shortfall movements grouped by cutting completion. **Owner only** (29 Nov 2026; no screen uses it since the batch page lost its materials) |
 
 All routes above require an **admin** token (`owner`/`supervisor`); worker tokens get 403 (U0 / G4).
 

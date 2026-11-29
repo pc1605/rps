@@ -3,7 +3,8 @@ package materials
 import "github.com/gofiber/fiber/v2"
 
 // RegisterRoutes mounts the materials API. `admin` is the owner/supervisor role gate (U0 / G4);
-// `owner` lets only the owner through (recipes are hidden from supervisors).
+// `owner` lets only the owner through (recipes are hidden from supervisors — and so are the car-page
+// plan, per-car overrides and a batch's plan, which show the same quantities).
 // /worker/* routes check the worker token in their handlers.
 func RegisterRoutes(api fiber.Router, svc *Service, admin, owner fiber.Handler) {
 	h := NewHandler(svc)
@@ -32,12 +33,12 @@ func RegisterRoutes(api fiber.Router, svc *Service, admin, owner fiber.Handler) 
 	api.Delete("/consumption-groups/:id", admin, h.DeleteGroup)
 
 	api.Get("/recipes", owner, h.RecipeGrid)
-	api.Get("/recipes/resolve", admin, h.Resolve)
+	api.Get("/recipes/resolve", owner, h.Resolve)
 	api.Put("/recipes/:product_line_id/:group_id/lines", owner, h.PutRecipeLines)
-	api.Get("/car-models/:id/material-overrides", admin, h.GetOverrides)
-	api.Put("/car-models/:id/material-overrides", admin, h.PutOverrides)
+	api.Get("/car-models/:id/material-overrides", owner, h.GetOverrides)
+	api.Put("/car-models/:id/material-overrides", owner, h.PutOverrides)
 
-	api.Get("/batches/:id/materials", admin, h.BatchMaterials)
+	api.Get("/batches/:id/materials", owner, h.BatchMaterials)
 	// Worker (cutter) route — handler checks the worker token + station.
 	api.Get("/worker/batches/:id/materials-needed", h.MaterialsNeeded)
 }
