@@ -23,8 +23,7 @@ code `B-YYYY-NNN-NNN` (batch code + 3-digit unit number). Units exist in the dat
 - **Packing sticker** — paper sticker with the *same* full details (unit QR etc.), stuck on the polybag by the packer.
   Printed as a strip when the batch reaches packing. Unique per mat.
 
-No printer has been purchased yet: both are generated as **print-ready PDFs** and, for now, scanned off a screen.
-The PDF *is* the print pipeline — when a thermal/label printer arrives, the only change is label dimensions.
+Both are generated as **print-ready PDFs**, one 100 × 50 mm label per page, for the owner's TSC TE244 label printer.
 
 ## People / roles
 | Role | Device | What they do |
