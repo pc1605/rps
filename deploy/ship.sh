@@ -47,6 +47,13 @@ docker compose up -d --wait postgres
 docker compose run --rm -T --no-deps backend sh -c 'migrate -path /app/migrations -database "\$DATABASE_URL" up'
 echo "==> Starting $VERSION"
 docker compose up -d --remove-orphans
+# Caddy reads its Caddyfile only at start, so a new one (sent above) needs a restart — a second or two offline.
+# .caddyfile-applied is the copy Caddy last started with: restart only when the file differs from it.
+if ! cmp -s Caddyfile .caddyfile-applied; then
+  echo "==> Caddyfile changed — restarting Caddy"
+  docker compose restart caddy
+  cp Caddyfile .caddyfile-applied
+fi
 docker image prune -af --filter "until=720h" >/dev/null
 } </dev/null
 REMOTE
