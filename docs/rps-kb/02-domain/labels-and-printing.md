@@ -5,7 +5,7 @@
 jsPDF + `qrcode` + `jsbarcode`. **One label per page, 100 mm wide × 50 mm tall** — the TSC TE244 roll (203 dpi).
 Layout (copied from the owner's existing product tags): left = unit QR (34 mm, payload = bare `unit_code`, e.g.
 `B-2026-005-003`) with the unit code under it; right = "RIDDHI Car Floor Laminates" (bold, underlined), product line
-(`line_name`), the item's Code128 `barcode` with its digits (**stickers only**), then brand + model in the largest bold
+(`line_name`), the item's Code128 `barcode` with its digits (on taffeta and stickers alike; left out only when the item has no barcode), then brand + model in the largest bold
 size that fits (≤ 2 lines). QR and bars are drawn as pure-black vector shapes (no grey, no cut guide); bar width is a
 whole number of printer dots so every bar prints evenly.
 Saves `<batch_code>-labels.pdf` / `<batch_code>-stickers.pdf`.

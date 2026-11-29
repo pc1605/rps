@@ -28,17 +28,17 @@ export type LabelMedia = "taffeta" | "sticker";
 const SUFFIX = { taffeta: "labels", sticker: "stickers" } as const;
 
 export async function generateLabelPdf(batch: BatchDetail, media: LabelMedia = "taffeta"): Promise<void> {
-  buildLabelPdf(batch, media).save(`${batch.batch_code}-${SUFFIX[media]}.pdf`);
+  buildLabelPdf(batch).save(`${batch.batch_code}-${SUFFIX[media]}.pdf`);
 }
 
-export function buildLabelPdf(batch: BatchDetail, media: LabelMedia): jsPDF {
+// Taffeta labels and packing stickers are identical (owner: "full details, same as inner"); only the file name differs.
+export function buildLabelPdf(batch: BatchDetail): jsPDF {
   const doc = new jsPDF({ unit: "mm", format: [PAGE_W, PAGE_H], orientation: "landscape" });
   doc.setTextColor("#000000");
   doc.setDrawColor("#000000");
   doc.setFillColor("#000000");
 
-  // Stickers carry the product barcode; taffeta labels don't (the space goes to the model name).
-  const bars = media === "sticker" && batch.barcode ? code128(batch.barcode) : null;
+  const bars = batch.barcode ? code128(batch.barcode) : null; // no barcode on the item → QR + text only
   const model = `${batch.brand_name} ${batch.model_name}`;
 
   batch.units.forEach((unit, i) => {
