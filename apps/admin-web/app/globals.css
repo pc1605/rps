@@ -158,6 +158,26 @@
   * {
     border-color: var(--color-border);
   }
+  /* A quick second tap acts as a tap, not a zoom (pinch-zoom still works). */
+  html {
+    touch-action: manipulation;
+  }
+  /* On touch screens, tapping a control twice must not select its text. Plain text stays selectable. */
+  @media (pointer: coarse) {
+    a,
+    button,
+    label,
+    summary,
+    [role="button"],
+    [role="link"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [role="combobox"] {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
   body {
     background: var(--background);
     color: var(--foreground);
