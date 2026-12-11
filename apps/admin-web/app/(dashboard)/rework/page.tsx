@@ -10,7 +10,6 @@ import { PageHeader, SectionTitle } from "@/components/rps/section";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { DecisionCard } from "@/features/rework/components/decision-card";
 import { ReasonChip } from "@/features/rework/components/reason-chip";
 import { useReworkQueue } from "@/features/rework/hooks";
@@ -116,123 +115,121 @@ export default function ReworkPage() {
   const stitcherItems = stitcherQueue.data ?? [];
 
   return (
-    <TooltipProvider delayDuration={200}>
-      <div className="space-y-8">
-        <PageHeader
-          title="Rework"
-          description="Mats sent back from packing."
-          actions={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                adminQueue.refetch();
-                stitcherQueue.refetch();
-              }}
-              disabled={isLoading}
-              aria-label="Refresh rework queues"
-            >
-              <RefreshCw className={`h-4 w-4 mr-1.5 ${isLoading ? "animate-spin" : ""}`} aria-hidden />
-              Refresh
-            </Button>
+    <div className="space-y-8">
+      <PageHeader
+        title="Rework"
+        description="Mats sent back from packing."
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              adminQueue.refetch();
+              stitcherQueue.refetch();
+            }}
+            disabled={isLoading}
+            aria-label="Refresh rework queues"
+          >
+            <RefreshCw className={`h-4 w-4 mr-1.5 ${isLoading ? "animate-spin" : ""}`} aria-hidden />
+            Refresh
+          </Button>
+        }
+      />
+
+      {isError && (
+        <Card className="flex items-center justify-between border-danger/40 bg-danger/10 p-4 text-danger">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden />
+            <span className="text-body font-medium">Failed to load rework queue.</span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              adminQueue.refetch();
+              stitcherQueue.refetch();
+            }}
+          >
+            Retry
+          </Button>
+        </Card>
+      )}
+
+      {/* Section 1: Needs your decision */}
+      <section aria-labelledby="needs-decision-heading" className="space-y-4">
+        <SectionTitle
+          id="needs-decision-heading"
+          aside={
+            decisionItems.length > 0 && (
+              <span className="tabular text-caption font-medium text-brand">
+                {decisionItems.length} waiting
+              </span>
+            )
           }
-        />
+        >
+          Needs your decision
+        </SectionTitle>
 
-        {isError && (
-          <Card className="flex items-center justify-between border-danger/40 bg-danger/10 p-4 text-danger">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="h-5 w-5 shrink-0" aria-hidden />
-              <span className="text-body font-medium">Failed to load rework queue.</span>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                adminQueue.refetch();
-                stitcherQueue.refetch();
-              }}
-            >
-              Retry
-            </Button>
-          </Card>
+        {isLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-32 w-full rounded-lg" />
+            <Skeleton className="h-32 w-full rounded-lg" />
+          </div>
+        ) : decisionItems.length === 0 ? (
+          <EmptyState
+            icon={Wrench}
+            title="No mats waiting for a decision"
+            body="All rework mats have either been assigned or written off."
+          />
+        ) : (
+          <div className="space-y-3">
+            {decisionItems.map((entry) => (
+              <DecisionCard key={entry.id} entry={entry} />
+            ))}
+          </div>
         )}
+      </section>
 
-        {/* Section 1: Needs your decision */}
-        <section aria-labelledby="needs-decision-heading" className="space-y-4">
-          <SectionTitle
-            id="needs-decision-heading"
-            aside={
-              decisionItems.length > 0 && (
-                <span className="tabular text-caption font-medium text-brand">
-                  {decisionItems.length} waiting
-                </span>
-              )
+      {/* Section 2: With stitchers */}
+      <section aria-labelledby="with-stitchers-heading" className="space-y-4">
+        <SectionTitle
+          id="with-stitchers-heading"
+          aside={
+            stitcherItems.length > 0 && (
+              <span className="tabular text-caption text-muted-foreground">
+                {stitcherItems.length} active
+              </span>
+            )
+          }
+        >
+          With stitchers
+        </SectionTitle>
+
+        {isLoading ? (
+          <Skeleton className="h-48 w-full rounded-lg" />
+        ) : stitcherItems.length === 0 ? (
+          <EmptyState
+            icon={Wrench}
+            title="Nothing out for rework"
+            body="No mats currently in stitching rework."
+          />
+        ) : (
+          <DataTable
+            rows={stitcherItems}
+            columns={stitcherColumns}
+            rowKey={(r) => r.id}
+            rowHref={(r) => `/units/${encodeURIComponent(r.unit_code ?? "")}`}
+            rowLabel={(r) => `Open mat ${r.unit_code}`}
+            empty={
+              <EmptyState
+                icon={Wrench}
+                title="Nothing out for rework"
+                body="No mats currently in stitching rework."
+              />
             }
-          >
-            Needs your decision
-          </SectionTitle>
-
-          {isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-32 w-full rounded-lg" />
-              <Skeleton className="h-32 w-full rounded-lg" />
-            </div>
-          ) : decisionItems.length === 0 ? (
-            <EmptyState
-              icon={Wrench}
-              title="No mats waiting for a decision"
-              body="All rework mats have either been assigned or written off."
-            />
-          ) : (
-            <div className="space-y-3">
-              {decisionItems.map((entry) => (
-                <DecisionCard key={entry.id} entry={entry} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Section 2: With stitchers */}
-        <section aria-labelledby="with-stitchers-heading" className="space-y-4">
-          <SectionTitle
-            id="with-stitchers-heading"
-            aside={
-              stitcherItems.length > 0 && (
-                <span className="tabular text-caption text-muted-foreground">
-                  {stitcherItems.length} active
-                </span>
-              )
-            }
-          >
-            With stitchers
-          </SectionTitle>
-
-          {isLoading ? (
-            <Skeleton className="h-48 w-full rounded-lg" />
-          ) : stitcherItems.length === 0 ? (
-            <EmptyState
-              icon={Wrench}
-              title="Nothing out for rework"
-              body="No mats currently in stitching rework."
-            />
-          ) : (
-            <DataTable
-              rows={stitcherItems}
-              columns={stitcherColumns}
-              rowKey={(r) => r.id}
-              rowHref={(r) => `/units/${encodeURIComponent(r.unit_code ?? "")}`}
-              rowLabel={(r) => `Open mat ${r.unit_code}`}
-              empty={
-                <EmptyState
-                  icon={Wrench}
-                  title="Nothing out for rework"
-                  body="No mats currently in stitching rework."
-                />
-              }
-            />
-          )}
-        </section>
-      </div>
-    </TooltipProvider>
+          />
+        )}
+      </section>
+    </div>
   );
 }

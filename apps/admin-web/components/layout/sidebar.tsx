@@ -59,7 +59,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 "flex min-h-11 items-center justify-between rounded-md px-3 text-body transition-colors",
                 active
                   ? "bg-brand/10 text-brand font-medium"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent",
               )}
             >
               <span className="flex items-center gap-3">

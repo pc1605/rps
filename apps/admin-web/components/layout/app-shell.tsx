@@ -8,12 +8,26 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/features/auth/store";
 import { LiveUpdates } from "@/lib/live";
+import { cn } from "@/lib/utils";
 import { GlobalSearch } from "./global-search";
+import { NavProgress } from "./nav-progress";
 import { Brand, navItems, Sidebar, SidebarNav } from "./sidebar";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // Phone menu: a tap on a page hides the menu at once, with no slide, so the new page shows in the next
+  // frame as it does on a computer (a slide-out stutters while the phone draws the new page). Closing it
+  // with X or a tap outside still slides.
+  const [instantClose, setInstantClose] = useState(false);
+  const openMenu = (o: boolean) => {
+    if (o) setInstantClose(false);
+    setOpen(o);
+  };
+  const onNavigate = () => {
+    setInstantClose(true);
+    setOpen(false);
+  };
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
@@ -29,13 +43,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       <LiveUpdates />
+      <NavProgress />
       <Sidebar />
 
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-72 p-0">
+      <Sheet open={open} onOpenChange={openMenu}>
+        <SheetContent
+          side="left"
+          className={cn("w-72 p-0", instantClose && "data-closed:animate-none")}
+          overlayClassName={cn(instantClose && "data-closed:animate-none")}
+        >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <Brand />
-          <SidebarNav onNavigate={() => setOpen(false)} />
+          <SidebarNav onNavigate={onNavigate} />
         </SheetContent>
       </Sheet>
 
@@ -45,7 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             variant="ghost"
             size="icon"
             className="lg:hidden"
-            onClick={() => setOpen(true)}
+            onClick={() => openMenu(true)}
             aria-label="Open navigation"
           >
             <Menu className="h-5 w-5" />
@@ -74,7 +93,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+          {/* Keyed by page: each new page fades in (see .page-enter). */}
+          <div key={pathname} className="page-enter mx-auto w-full max-w-6xl">
+            {children}
+          </div>
         </main>
       </div>
     </div>

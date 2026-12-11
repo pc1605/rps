@@ -158,9 +158,21 @@
   * {
     border-color: var(--color-border);
   }
-  /* A quick second tap acts as a tap, not a zoom (pinch-zoom still works). */
+  /* A quick second tap acts as a tap, not a zoom (pinch-zoom still works). No browser tap flash:
+     buttons, rows and menu items show their own pressed colour. */
   html {
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Placeholders show only when loading takes a while: a quick load goes straight to the page, no flash. */
+  [data-slot="skeleton"] {
+    animation:
+      rps-appear 200ms ease-out 250ms both,
+      rps-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 450ms infinite;
+  }
+  /* Each page fades in, so moving between pages is a soft change, not a hard swap. */
+  .page-enter {
+    animation: rps-appear 150ms ease-out both;
   }
   /* On touch screens, tapping a control twice must not select its text. Plain text stays selectable. */
   @media (pointer: coarse) {
@@ -200,5 +212,16 @@
       /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must override every component's animations */
       animation-duration: 0.01ms !important;
     }
+  }
+}
+
+@keyframes rps-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rps-pulse {
+  50% {
+    opacity: 0.5;
   }
 }

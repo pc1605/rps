@@ -154,7 +154,7 @@ import { DataTable } from "@/components/rps/data-table";
 ---
 
 ### 1.7 `Skeleton` (`components/ui/skeleton.tsx`)
-Pulsing placeholder mimicking the shape of upcoming content.
+Pulsing placeholder mimicking the shape of upcoming content. Invisible for the first 250 ms, then fades in (see patterns §4.4).
 
 - **Props**: `React.ComponentProps<"div">`
 - **When to use**: Initial loading states before React Query cache populates.

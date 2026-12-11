@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/command";
 import { batchApi } from "@/features/batches/api";
 import { useSearch } from "@/features/batches/hooks";
+import { startNavigation } from "./nav-progress";
 import { cn } from "@/lib/utils";
 
 const href = (h: SearchHit) =>
@@ -54,6 +55,7 @@ export function GlobalSearch({ className }: { className?: string }) {
     setText("");
     setQ("");
     inputRef.current?.blur();
+    startNavigation();
     router.push(href(h));
   };
 

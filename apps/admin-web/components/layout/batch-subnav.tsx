@@ -27,7 +27,7 @@ export function BatchSubNav({ onNavigate }: { onNavigate?: () => void }) {
               "flex min-h-10 items-center justify-between rounded-md px-2 text-caption transition-colors",
               isActive
                 ? "bg-brand/10 text-foreground font-medium"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                : "text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent",
             )}
           >
             <span className="inline-flex items-center gap-2">

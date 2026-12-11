@@ -81,6 +81,22 @@ Every dynamic view MUST implement all three states cleanly:
 
 ### 4.3 Coarse Pointers & Touch Sizing
 - Elements targeting mobile browsers or touch tablets utilize media queries (`@media (pointer: coarse)`) to ensure all interactive targets meet or exceed `48px` height and padding.
+- Touch-size rules in shared components (`Input`, `Button`) change **height only**, never padding: a `[@media(pointer:coarse)]:px-*`
+  beats a page's own `pl-8`/`pr-11` (tailwind-merge does not merge across variants), which put search icons over the text.
+
+### 4.4 Touch feedback (admin web, phones and tablets)
+Aim: every tap answers at once, nothing flashes in between.
+- **Pressed look**: anything tappable shows `active:` the same colour as its `hover:` (hover never fires on touch). The browser's
+  own tap flash is off (`-webkit-tap-highlight-color: transparent` in `globals.css`), so a tappable without `active:` gives no feedback.
+- **No double-tap zoom or text selection** on controls (`globals.css`); plain text stays selectable.
+- **Page changes**: `NavProgress` (`components/layout/nav-progress.tsx`) shows a thin top bar only when the next page takes over
+  400 ms. Link taps start it on their own; call `startNavigation()` right before any `router.push`.
+- **No `loading.tsx`**: it flashed for a few ms before every page. Pages show their own skeletons.
+- **Skeletons** stay invisible for 250 ms, then fade in (`[data-slot="skeleton"]` in `globals.css`): a quick load goes straight to the page.
+- **Pages fade in** over 150 ms (`.page-enter`, keyed by path in `AppShell`).
+- **Phone menu**: a tap on a page hides it at once, with no slide (`AppShell`), so the new page shows in the next frame as on a
+  computer; a slide-out stutters while the phone draws the new page. X or a tap outside still slides.
+- **Installable**: `app/manifest.ts` + `public/icon-192.png` / `icon-512.png` — "Add to Home screen" opens full screen.
 
 ---
 

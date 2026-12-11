@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { startNavigation } from "@/components/layout/nav-progress";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -101,7 +102,10 @@ export function DataTable<T>({
   const rest = columns.filter((c) => c !== title && c.card !== "hide");
   const rowProps = (r: T) => {
     if (!clickable) return {};
-    const act = rowActivator(r, rowHref, onRowClick, router.push);
+    const act = rowActivator(r, rowHref, onRowClick, (href) => {
+      startNavigation();
+      router.push(href);
+    });
     return {
       tabIndex: 0,
       role: "link" as const,
@@ -159,7 +163,7 @@ export function DataTable<T>({
                 {...rowProps(r)}
                 className={cn(
                   clickable &&
-                    "cursor-pointer hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-[-2px]",
+                    "cursor-pointer hover:bg-accent/60 active:bg-accent focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-[-2px]",
                 )}
               >
                 {columns.map((c) => (

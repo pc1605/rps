@@ -18,7 +18,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDecideRework } from "../hooks";
 import { RemoteImage } from "./remote-image";
 import { PhotoLightbox } from "./photo-lightbox";
@@ -221,16 +220,13 @@ export function DecisionCard({ entry }: { entry: ReworkEntry }) {
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-col sm:items-stretch">
           {hasNoStitcher ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="inline-block">
-                  <Button variant="outline" size="sm" disabled className="w-full">
-                    Send to stitcher
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>Unit has no assigned stitcher</TooltipContent>
-            </Tooltip>
+            // The reason is written out, not in a tooltip: a tooltip never opens on a touch screen.
+            <div className="space-y-1">
+              <Button variant="outline" size="sm" disabled className="w-full">
+                Send to stitcher
+              </Button>
+              <p className="text-caption text-muted-foreground">No stitcher assigned</p>
+            </div>
           ) : (
             <Button variant="outline" size="sm" onClick={handleSendToStitcher} disabled={isPending}>
               Send to stitcher

@@ -130,7 +130,7 @@ function MaterialsStock() {
                   typeId === t.id && "ring-2 ring-foreground/40",
                 )}
               >
-                <Card className="p-3 hover:bg-accent/60">
+                <Card className="p-3 hover:bg-accent/60 active:bg-accent">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-small font-medium">{t.name}</span>
                     {t.is_low && <span className="text-caption text-danger">low</span>}

@@ -12,7 +12,7 @@ const fmtDay = (d: string) =>
 
 /**
  * One series per chart (small multiples — never stacked or dual-axis). Bars grow from a baseline with
- * a 2px gap, rounded data end; hover/focus shows the day's value. The title names the series, so no legend.
+ * a 2px gap, rounded data end; hover (or a tap on touch screens; tap again to clear) shows the day's value. The title names the series, so no legend.
  */
 export function DayBars({
   title,
@@ -61,8 +61,9 @@ export function DayBars({
             role="img"
             aria-label={`${fmtDay(d.day)}: ${d.value} ${unit}`}
             className="flex h-full min-w-0 flex-1 items-end"
-            onMouseEnter={() => setHover(i)}
-            onMouseLeave={() => setHover(null)}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setHover(i)}
+            onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
+            onPointerDown={(e) => e.pointerType !== "mouse" && setHover((cur) => (cur === i ? null : i))}
           >
             <div
               className={cn(

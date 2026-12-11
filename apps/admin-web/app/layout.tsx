@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -21,6 +21,16 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "RPS · Riddhi Production System",
   description: "Ambika Enterprise — Riddhi Car Floor Laminates",
+  // Added to the home screen on an iPhone/iPad: open full screen like an app.
+  appleWebApp: { capable: true, title: "RPS", statusBarStyle: "default" },
+};
+
+// Colours the phone's status bar to match the page (paper in light, dark paper in dark).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#161514" },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
